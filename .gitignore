@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# DB & runtime data
+backend/council_hub.db
+backend/uploads/
+backend/sessions/
+
+# Env
+.env
+*.env
+
+# Node
+frontend/node_modules/
+frontend/dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# --- archive: secrets (added 2026-12-06) ---
+private/
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+config.local.*
+config.secret.*
