@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Council Hub v9.5 — 41명 에이전트가 4가지 모드로 토론하는 멀티에이전트 플랫폼</title>
+<meta name="description" content="Claude·GPT·Gemini·Grok·Solar를 에이전트·그룹·전역 단위로 지정해 41명의 AI 에이전트가 자유토론·옥스포드·소크라테스·패널 4모드로 토론하는 FastAPI + React 플랫폼.">
+<meta name="author" content="송창기">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Council Hub v9.5 — 41명 에이전트가 4가지 모드로 토론하는 멀티에이전트 플랫폼">
+<meta property="og:description" content="Claude·GPT·Gemini·Grok·Solar를 에이전트·그룹·전역 단위로 지정해 41명의 AI 에이전트가 자유토론·옥스포드·소크라테스·패널 4모드로 토론하는 FastAPI + React 플랫폼.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="data:image/svg+xml,data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23a78bfa%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27monospace%27 font-size=%2730%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%230a0b0f%27%3E⬡%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#08090c; --bg2:#0d0f14; --fg:#eef1f6; --muted:#9aa3b2; --line:rgba(255,255,255,.09);
+  --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+  --accent:#8b7bff; --accent2:#55d6c2;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,"JetBrains Mono","Cascadia Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  --r:20px;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(60vw 55vh at 12% -8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 62%),
+    radial-gradient(50vw 50vh at 88% 4%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 60%),
+    radial-gradient(70vw 60vh at 50% 108%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+    linear-gradient(180deg,#08090c 0%,#0a0c11 60%,#08090c 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 78%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px) saturate(140%);
+  background:rgba(8,9,12,.62);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:14.5px}
+.brand .mk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12px;font-weight:700;color:#0b0c10;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.brand small{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:4px;font-size:13.5px}
+.nav a{padding:8px 12px;border-radius:10px;color:var(--muted);transition:.18s}
+.nav a:hover{color:var(--fg);background:var(--card2)}
+.nav a.gh{color:var(--fg);border:1px solid var(--line);background:var(--card);font-weight:600}
+.nav a.gh:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+@media(max-width:760px){.nav a:not(.gh){display:none}}
+/* ---------- hero ---------- */
+.hero{padding:92px 0 40px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+h1{font-size:clamp(38px,6.4vw,74px);line-height:1.03;letter-spacing:-.045em;margin:26px 0 0;font-weight:800}
+h1 .grad{background:linear-gradient(100deg,var(--accent) 5%,var(--accent2) 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;color:var(--muted);font-weight:700}
+.lede{font-size:clamp(15.5px,1.65vw,19px);color:#c3cad6;max-width:62ch;margin:22px 0 0;line-height:1.72}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 0}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:650;font-size:14.5px;
+  border:1px solid var(--line);background:var(--card);transition:.2s;letter-spacing:-.01em}
+.btn:hover{transform:translateY(-1px);background:var(--card2);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent2) 65%,var(--accent)));
+  color:#0a0b0f;border:none;box-shadow:0 12px 34px -14px var(--accent)}
+.btn .ar{font-family:var(--mono);font-size:12px;opacity:.75}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:58px 0 0;
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--line)}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));padding:22px 22px 20px}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;
+  font-weight:700;background:linear-gradient(160deg,#fff,#b9c3d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+/* ---------- sections ---------- */
+section{padding:82px 0 0}
+.shead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.snum{font-family:var(--mono);font-size:12px;color:var(--accent2);letter-spacing:.18em}
+h2{font-size:clamp(24px,2.9vw,34px);letter-spacing:-.035em;margin:0;font-weight:750;line-height:1.2}
+.shead p{margin:0;color:var(--muted);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;background:var(--card);
+  transition:.22s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 55%);opacity:0;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--card2)}
+.card:hover::after{opacity:1}
+.card .ic{font-size:19px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:16.5px;letter-spacing:-.02em;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.68}
+.card .tag{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--accent2);
+  border:1px solid color-mix(in srgb,var(--accent2) 30%,transparent);border-radius:7px;padding:3px 8px}
+/* ---------- split / code ---------- */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.028);overflow:hidden}
+.panel .ph{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.panel .ph b{color:var(--fg);font-weight:600;letter-spacing:.04em}
+.dots{display:flex;gap:5px;margin-right:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
+pre{margin:0;padding:20px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.6px;line-height:1.75;color:#cfd7e3}
+pre .c{color:#6f7a8c}
+pre .k{color:var(--accent)}
+pre .s{color:var(--accent2)}
+table{width:100%;border-collapse:collapse;font-size:13.6px}
+th,td{text-align:left;padding:12px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:none}
+td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--accent2);white-space:nowrap}
+td b{font-weight:650}
+tbody tr:hover{background:rgba(255,255,255,.028)}
+/* ---------- gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.gal a{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0d12;transition:.2s;display:block}
+.gal a:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+/* ---------- note ---------- */
+.note{margin:76px 0 0;border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:grid;
+  grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.note .shield{font-size:20px;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--accent2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 28%,transparent)}
+.note h3{margin:0 0 6px;font-size:15.5px;letter-spacing:-.02em}
+.note p{margin:0;color:var(--muted);font-size:13.8px;line-height:1.7}
+.note code{font-family:var(--mono);font-size:12.6px;color:var(--accent2)}
+/* ---------- footer ---------- */
+footer{margin:96px 0 0;border-top:1px solid var(--line);padding:38px 0 52px}
+.fin{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.fin a:hover{color:var(--fg)}
+.fin .nx{display:flex;gap:18px;font-family:var(--mono);font-size:12px}
+.fin .nx a{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.d1{animation-delay:.06s}.d2{animation-delay:.13s}.d3{animation-delay:.2s}.d4{animation-delay:.28s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+:root{--accent:#a78bfa;--accent2:#f0abfc}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap in">
+  <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk">⬡</span>송창기 <small>Archive</small></a>
+  <nav class="nav">
+    <a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a>
+    <a class="gh" href="https://github.com/changgi/council-hub">GitHub ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow reveal"><i></i>Claude 웹세션 아카이브 · 멀티에이전트 · 2026-12-06</span>
+    <h1 class="reveal d1">한 명의 답보다,<br><span class="grad">41명의 토론</span>이 낫다.</h1>
+    <p class="lede reveal d2">Council Hub는 기록관리 조직을 닮은 41명의 AI 에이전트(5개 그룹)를 세워 토론시킵니다. 발언마다 LLM을 라우팅하고, 히스토리를 전문 보존하며, 토론이 끝나면 점수·요약·비교를 남깁니다. 프론트 8,600줄 · 백엔드 3,400줄 · API 100개.</p>
+    <div class="actions reveal d3"><a class="btn primary" href="https://github.com/changgi/council-hub">GitHub 저장소<span class="ar">↗</span></a><a class="btn " href="https://github.com/changgi/council-hub/blob/main/MANUAL.md">매뉴얼 보기<span class="ar">↗</span></a></div>
+    <div class="stats reveal d4"><div class="stat"><b>41</b><span>에이전트</span></div><div class="stat"><b>4</b><span>토론 모드</span></div><div class="stat"><b>100</b><span>REST API</span></div><div class="stat"><b>18,258</b><span>줄</span></div></div>
+  </section>
+
+  <section id="features">
+    <div class="shead"><span class="snum">01 / FEATURES</span><h2>조직을 닮은 에이전트 구성</h2><p>5개 그룹 · 4개 토론 모드 · 멀티 LLM 라우팅</p></div>
+    <div class="grid">      <article class="card"><div class="ic">🏛️</div><h3>5개 그룹 41명</h3><p>Council 12 · 간사단 7 · 법그룹 12 · 기록전문가 4 · 기록물관리기관 6.</p><span class="tag">agents.py</span></article>
+      <article class="card"><div class="ic">🗣️</div><h3>4가지 토론 모드</h3><p>자유 토론 · 옥스포드 · 소크라테스 · 패널 — 같은 안건도 다른 방식으로.</p><span class="tag">debate.py</span></article>
+      <article class="card"><div class="ic">🔀</div><h3>멀티 LLM 라우팅</h3><p>에이전트 → 그룹 → 전역 → 기본 순으로 Claude·GPT·Gemini·Grok·Solar 배정.</p><span class="tag">llm_router.py</span></article>
+      <article class="card"><div class="ic">🧠</div><h3>전문 보존 히스토리</h3><p>히스토리를 줄이지 않고 보존해 세션을 이어서 재개.</p><span class="tag">context_manager.py</span></article>
+      <article class="card"><div class="ic">📈</div><h3>분석·요약·내보내기</h3><p>발언 점수화, 키워드·입장 분석, 토론 요약, 문서 내보내기.</p><span class="tag">scorer · summary</span></article>
+      <article class="card"><div class="ic">⚙️</div><h3>관측성</h3><p>세션 로그·관측성 모듈과 API 레퍼런스 723줄 매뉴얼 포함.</p><span class="tag">MANUAL.md</span></article></div>
+  </section>
+
+  <section id="stack">
+    <div class="shead"><span class="snum">02 / STRUCTURE</span><h2>구조와 규모</h2></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>council-hub/</b></div>
+        <pre>council-hub/
+├── backend/            # FastAPI · 모듈 21개 · 포트 8765
+│   ├── main.py         # 앱 진입점·라우터
+│   ├── agents.py       # 41명 정의 (5그룹)
+│   ├── debate.py       # 4개 토론 모드
+│   ├── llm_router.py   # 멀티 LLM 라우팅
+│   ├── context_manager.py
+│   └── .env.example    # 키 자리표시자
+├── frontend/           # React + TypeScript (Vite)
+├── docs/carousel/      # 인스타 캐러셀 8장
+├── MANUAL.md           # 723줄 실행·API 레퍼런스
+└── start.bat / start.sh</pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>실측 규모</b></div>
+        <table><thead><tr><th>구분</th><th>수치</th></tr></thead><tbody><tr><td>코드·문서</td><td>18,258줄</td></tr><tr><td>백엔드 모듈</td><td>21개</td></tr><tr><td>REST API</td><td>97~100개</td></tr><tr><td>에이전트</td><td>41명 / 5그룹</td></tr><tr><td>토론 모드</td><td>4종</td></tr><tr><td>프론트</td><td>React 18 + TypeScript</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="shead"><span class="snum">03 / GET STARTED</span><h2>백엔드 + 프론트</h2><p>키는 backend/.env에만</p></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>terminal</b></div>
+        <pre><span class="c"># 1) 백엔드</span>
+<span class="k">$</span> cd backend &amp;&amp; pip install -r requirements.txt
+<span class="k">$</span> cp .env.example .env      # ANTHROPIC_API_KEY 등
+<span class="k">$</span> python main.py            # http://localhost:8765
+
+<span class="c"># 2) 프론트엔드</span>
+<span class="k">$</span> cd frontend &amp;&amp; npm install
+<span class="k">$</span> npm run dev               # Vite 개발 서버</pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>에이전트 그룹</b></div>
+        <table><thead><tr><th>그룹</th><th>인원</th></tr></thead><tbody><tr><td>Council</td><td>12명</td></tr><tr><td>간사단</td><td>7명</td></tr><tr><td>법그룹</td><td>12명</td></tr><tr><td>기록전문가</td><td>4명</td></tr><tr><td>기록물관리기관</td><td>6명</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+
+  <section id="gallery">
+    <div class="shead"><span class="snum">04 / GALLERY</span><h2>인스타그램 캐러셀 8장</h2><p>같은 세션에서 만든 소개 카드 (1080×1080)</p></div>
+    <div class="gal"><a href="carousel/carousel-1-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-1-of-8.png" alt="Council Hub v9.5 카드 1" loading="lazy"></a><a href="carousel/carousel-2-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-2-of-8.png" alt="Council Hub v9.5 카드 2" loading="lazy"></a><a href="carousel/carousel-3-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-3-of-8.png" alt="Council Hub v9.5 카드 3" loading="lazy"></a><a href="carousel/carousel-4-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-4-of-8.png" alt="Council Hub v9.5 카드 4" loading="lazy"></a><a href="carousel/carousel-5-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-5-of-8.png" alt="Council Hub v9.5 카드 5" loading="lazy"></a><a href="carousel/carousel-6-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-6-of-8.png" alt="Council Hub v9.5 카드 6" loading="lazy"></a><a href="carousel/carousel-7-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-7-of-8.png" alt="Council Hub v9.5 카드 7" loading="lazy"></a><a href="carousel/carousel-8-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-8-of-8.png" alt="Council Hub v9.5 카드 8" loading="lazy"></a></div>
+  </section>
+
+
+  <div class="note">
+    <div class="shield">🔒</div>
+    <div>
+      <h3>공개 전 점검</h3>
+      <p>공개 전 전수 스캔 후 마스킹했습니다. <code>backend/.env.example</code>·<code>.env.template</code>에는 키 자리표시자만 있고 실제 키는 저장소에 없습니다. <b>public</b> 저장소입니다.</p>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap fin">
+  <div>© 2026 송창기 · 국가기록원 공업연구사 · 기록관리 × AI</div>
+  <div class="nx">
+    <a href="https://changgi.archives.ai.kr">포트폴리오</a>
+    <a href="https://github.com/changgi/council-hub">저장소</a>
+    <a href="https://github.com/changgi/council-hub/blob/main/README.md">README</a>
+    <a href="https://github.com/changgi">GitHub</a>
+  </div>
+</div></footer>
+</body>
+</html>

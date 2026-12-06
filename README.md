@@ -1,5 +1,7 @@
 # ⬡ Council Hub — 12명 에이전트 Council Hub v9.5
 
+> 🔗 **쇼케이스 사이트**: https://council-hub.archives.ai.kr/ · 저장소는 **public** 입니다.
+
 **41명의 AI 에이전트가 4가지 토론 모드로 대결하는 멀티에이전트 토론 플랫폼.**
 Python(FastAPI) 백엔드 + React/TypeScript 프론트엔드. Claude · GPT · Gemini · Grok · Solar(Upstage) + 커스텀 프로바이더를 에이전트/그룹/전역 단위로 지정할 수 있습니다.
 
@@ -11,7 +13,7 @@ Python(FastAPI) 백엔드 + React/TypeScript 프론트엔드. Claude · GPT · G
 | 세션 URL | https://claude.ai/chat/b16b7cae-994c-4d1c-9eb0-ca0177e1495a |
 | 산출물 | `council-hub-v9.5.zip` (59파일) + 인스타그램 캐러셀 8장(`@카일의_AI_기록관리`) |
 | 아카이브 정리 | 2026-12-06, 비밀키 전수 스캔 후 공개 가능 상태로 마스킹 |
-| 공개 범위 | **private** |
+| 공개 범위 | **public** |
 
 ## 규모
 
