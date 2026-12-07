@@ -18,6 +18,14 @@ python -c "import fastapi, anthropic" 2>nul || (
     pip install -r requirements.txt
 )
 
+if not exist "..\frontend\dist" (
+    echo Building frontend... this may take a minute.
+    pushd "..\frontend"
+    call npm install --no-audit --no-fund
+    call npm run build
+    popd
+)
+
 echo.
 echo  Starting Council Hub...
 echo  Browser will open automatically.
