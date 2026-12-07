@@ -69,7 +69,7 @@ UPLOAD_DIR.mkdir(exist_ok=True)
 SESSIONS_DIR.mkdir(exist_ok=True)
 
 log.info("=" * 60)
-log.info("Council Hub API v5.0 시작")
+log.info("Council Hub API v9.5 시작")
 log.info(f"  UPLOAD_DIR   = {UPLOAD_DIR.resolve()}")
 log.info(f"  SESSIONS_DIR = {SESSIONS_DIR.resolve()}")
 log.info(f"  API_KEY      = {'설정됨 ✓' if os.getenv('ANTHROPIC_API_KEY') else '⚠ 미설정!'}")
