@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://council-hub.archives.ai.kr/sitemap.xml
