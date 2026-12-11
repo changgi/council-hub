@@ -1,4 +1,4 @@
-# ⬡ Council Hub — 12명 에이전트 Council Hub v9.5
+# ⬡ Council Hub — 41명 에이전트 Council Hub v9.5
 
 > 🔗 **쇼케이스 사이트**: https://council-hub.archives.ai.kr/ · 저장소는 **public** 입니다.
 
@@ -19,9 +19,9 @@ Python(FastAPI) 백엔드 + React/TypeScript 프론트엔드. Claude · GPT · G
 
 | 구분 | 실측 |
 |---|---|
-| 코드·문서 | 18,258줄 (프론트 `src` + 백엔드 `*.py` + 문서) |
+| 코드·문서 | 19,771줄 (프론트 `src` 9,567 + 백엔드 `*.py` 8,691 + 문서 1,513) |
 | 백엔드 모듈 | 19개 (`main.py` 2,086줄 · 나머지 라우터/엔진) |
-| REST API | 97~100개 (`MANUAL.md` §16 API 레퍼런스) |
+| REST API | 97개 (`MANUAL.md` §16 API 레퍼런스) |
 | 에이전트 | 41명 / 5그룹 (Council 12 · 간사단 7 · 법그룹 12 · 기록전문가 4 · 기록물관리기관 6) |
 | 토론 모드 | 자유 토론 · 옥스포드 · 소크라테스 · 패널 |
 
