@@ -245,6 +245,26 @@ footer{margin:88px 0 0;border-top:1px solid var(--line);padding:48px 0 30px}
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
+.themeToggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+  padding:0 12px;margin-left:8px;border:1px solid var(--line2);background:transparent;color:var(--ink2);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;cursor:pointer;touch-action:manipulation;
+  transition:color .18s ease,border-color .18s ease}
+.themeToggle:hover{border-color:var(--accent);color:var(--ink)}
+.themeToggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:560px){.themeToggle{padding:0 9px;font-size:10px;margin-left:4px}}
+
+html[data-theme="paper"]{
+  --bg:#f7f3e9; --bg2:#f1ece0; --card:#fffdf7; --ink:#191512; --ink2:#3a332b; --muted:#5f574b;
+  --line:#d9d0c0; --line2:#c3b8a4; --accent:#5a3f96; --accent2:#7a5a10; color-scheme:light;
+}
+html[data-theme="paper"] .btn:hover{background:rgba(25,21,18,.05)}
+html[data-theme="paper"] .btn.solid{color:#fffdf7}
+html[data-theme="paper"] .btn.solid .ar{color:#cfc4b4}
+html[data-theme="paper"] .btn.solid:hover{background:#000;border-color:#000}
+html[data-theme="paper"] .skip{color:#fffdf7}
+html[data-theme="paper"] pre .c{color:var(--muted)}
+html[data-theme="paper"] .gal a{background:var(--bg2)}
+html[data-theme="paper"] tbody tr:hover{background:rgba(25,21,18,.03)}
 </style>
 </head>
 <body>
