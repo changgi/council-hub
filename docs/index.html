@@ -200,6 +200,46 @@ footer{margin:88px 0 0;border-top:1px solid var(--line);padding:48px 0 30px}
 @media(max-width:620px){.fcols{grid-template-columns:1fr;gap:28px}.wrap{padding:0 20px}
   .hero{padding-top:56px}.lede{font-size:16.5px}}
 
+/* ══ 2026-12-15 첫 화면·실측·로컬 실행·밝은 종이 ══ */
+.ba{list-style:none;margin:30px 0 0;padding:0;border-top:1px solid var(--line);max-width:80ch}
+.ba li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;padding:13px 0;
+  border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.7}
+.ba .bt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);border:1px solid var(--line);padding:2px 7px;white-space:nowrap}
+.ba .bx{color:var(--muted)}
+.ba .ba-arrow{color:var(--accent);font-family:var(--mono)}
+.ba .bh{color:var(--ink)}
+.ba .bgrp{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px}
+.banote{margin:14px 0 0;font-size:13.5px;color:var(--muted);line-height:1.7;max-width:80ch}
+.banote b{color:var(--ink2);font-weight:600}
+
+.bhead,.bench li{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.6fr) minmax(0,1.05fr);gap:8px 24px}
+.bhead{margin:0;padding:0 0 10px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.bench{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
+.bench li{padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.bench li:last-child{border-bottom:none}
+.bt2{font-size:16.5px;color:var(--ink);font-weight:650;letter-spacing:-.01em;line-height:1.5}
+.bs{display:block;margin-top:5px;font-size:13px;color:var(--muted);line-height:1.65}
+.bv{font-family:var(--serif);font-size:20px;color:var(--ink);line-height:1.4;font-variant-numeric:tabular-nums}
+.bl{font-size:13px;color:var(--muted);line-height:1.65}
+.bl b{color:var(--ink2);font-weight:600}
+.bfoot{margin:18px 0 0;font-size:13.5px;color:var(--muted);line-height:1.75;max-width:84ch}
+.bfoot b{color:var(--ink2);font-weight:600}
+@media(max-width:780px){
+  .bhead{display:none}
+  .bench li{grid-template-columns:1fr;gap:6px}
+  .bv{font-size:18px}
+}
+.locTable th{font-family:var(--sans);font-size:14.5px;letter-spacing:0;text-transform:none;
+  font-weight:650;color:var(--ink);white-space:nowrap;font-variant-numeric:normal}
+.locTable td{font-size:14.5px;font-variant-numeric:normal}
+@media(max-width:560px){
+  .locTable tbody tr{display:grid;grid-template-columns:1fr}
+  .locTable th{padding:12px 16px 0;white-space:normal;word-break:keep-all}
+  .locTable td{padding:2px 16px 13px}
+}
+.fbot-links{flex-wrap:wrap;row-gap:2px}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -211,18 +251,59 @@ footer{margin:88px 0 0;border-top:1px solid var(--line);padding:48px 0 30px}
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><div class="wrap in">
   <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk" aria-hidden="true">⬡</span><span><span class="nm">Council Hub</span><small>v9.5 · 송창기 아카이브</small></span></a>
-  <nav class="nav" aria-label="주요 섹션"><a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a><a class="ext" href="https://github.com/changgi/council-hub">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <nav class="nav" aria-label="주요 섹션"><a href="#measured">실측</a><a href="#local">로컬 실행</a><a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a><a class="ext" href="https://github.com/changgi/council-hub">GitHub <span aria-hidden="true">↗</span></a></nav>
+  <button type="button" class="themeToggle" id="themeToggle" aria-pressed="false">밝은 종이</button>
 </div></header>
 <main id="main" class="wrap">
   <section class="hero">
-    <p class="kicker">제품군 G3 · 교육·강연·미디어 — 멀티에이전트</p>
-    <h1><span class="ln">한 명의 답보다,</span><span class="ln q">마흔한 명의 토론.</span></h1>
-    <p class="lede">Council Hub는 기록관리 조직을 닮은 41명의 AI 에이전트를 다섯 그룹으로 세워 토론시킵니다. 발언마다 LLM을 라우팅하고, 히스토리를 줄이지 않고 보존하며, 토론이 끝나면 점수·요약·비교를 남깁니다. 백엔드 8,691줄 · 프론트 9,567줄 · HTTP API 97개.</p>
-    <div class="actions"><a class="btn solid" href="https://github.com/changgi/council-hub">GitHub 저장소<span class="ar" aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/changgi/council-hub/blob/main/MANUAL.md">매뉴얼 보기<span class="ar" aria-hidden="true">↗</span></a></div>
+    <p class="kicker">안건을 검토하는 담당자 · 다관점 토론 · v9.5</p>
+    <h1><span class="ln">안건 하나를,</span><span class="ln q">마흔한 관점으로 먼저 읽습니다.</span></h1>
+    <p class="lede">보고서·규정·정책 안건을 올리면, 기록관리 조직을 닮은 <b>41명 에이전트</b>가 다섯 그룹으로 나뉘어 토론합니다. 발언마다 모델을 라우팅하고 히스토리를 줄이지 않고 보존하며, 끝나면 점수·요약·찬반 비교를 남깁니다. 백엔드는 내 PC에서 돌고, 모델은 쓰는 사람의 키로 부릅니다.</p>
+    <div class="actions"><a class="btn solid" href="https://github.com/changgi/council-hub">GitHub 저장소<span class="ar" aria-hidden="true">↗</span></a><a class="btn" href="#measured">실측 보기<span class="ar" aria-hidden="true">↓</span></a></div>
+    <ul class="ba" aria-label="지금 하는 방식과 이 도구를 쓴 뒤의 방식">
+      <li><span class="bt">지금</span><span class="bx">안건을 한 사람이 읽고 의견을 정리한다</span><span class="ba-arrow" aria-hidden="true">→</span><span class="bgrp"><span class="bt">여기서는</span><span class="bh">41명이 관점별로 발언하고 반대 의견도 같이 남는다</span></span></li>
+      <li><span class="bt">지금</span><span class="bx">회의 뒤에 누가 무슨 말을 했는지 다시 정리한다</span><span class="ba-arrow" aria-hidden="true">→</span><span class="bgrp"><span class="bt">여기서는</span><span class="bh">발언·점수·요약이 세션 파일로 남는다</span></span></li>
+      <li><span class="bt">지금</span><span class="bx">모델을 바꾸려면 도구를 통째로 바꿔야 한다</span><span class="ba-arrow" aria-hidden="true">→</span><span class="bgrp"><span class="bt">여기서는</span><span class="bh">에이전트·그룹마다 다른 모델을 배정한다</span></span></li>
+    </ul>
+    <p class="banote">수작업 소요 시간은 재지 않았습니다 — 위 비교는 과정 비교이고, 잰 숫자는 01 / 실측에만 적었습니다.</p>
     <div class="figures"><div class="fig"><b>41</b><span>에이전트</span></div><div class="fig"><b>5</b><span>그룹</span></div><div class="fig"><b>97</b><span>HTTP API</span></div><div class="fig"><b>4</b><span>토론 모드</span></div></div>
     <div class="cross"><span aria-hidden="true">G3</span><a href="https://changgi.archives.ai.kr/hub/">제품군 지도 218점 <span aria-hidden="true">→</span></a><a href="https://changgi.archives.ai.kr/architecture.html">구조도 3장 <span aria-hidden="true">→</span></a></div>
   </section>
-  <section id="features"><div class="shead"><div class="sidx">01</div><div><h2>조직을 닮은 에이전트 구성</h2><p class="snote">5개 그룹 · 4개 토론 모드 · 멀티 LLM 라우팅</p></div></div><div class="idx"><div class="item"><div class="n">01</div><div><h3>5개 그룹 41명</h3><p>Council 12 · 간사단 7 · 법그룹 12 · 기록전문가 4 · 기록물관리기관 6.</p><span class="path">agents.py</span></div></div><div class="item"><div class="n">02</div><div><h3>4가지 토론 모드</h3><p>자유 토론 · 옥스포드 · 소크라테스 · 패널. 같은 안건도 다른 방식으로 다룹니다.</p><span class="path">debate.py</span></div></div><div class="item"><div class="n">03</div><div><h3>멀티 LLM 라우팅</h3><p>에이전트 → 그룹 → 전역 → 기본 순으로 Claude·GPT·Gemini·Grok·Solar를 배정합니다.</p><span class="path">llm_router.py</span></div></div><div class="item"><div class="n">04</div><div><h3>전문 보존 히스토리</h3><p>히스토리를 줄이지 않고 보존해 세션을 이어서 재개합니다.</p><span class="path">context_manager.py</span></div></div><div class="item"><div class="n">05</div><div><h3>분석·요약·내보내기</h3><p>발언 점수화, 키워드·입장 분석, 토론 요약, 문서 내보내기.</p><span class="path">scorer.py · summary.py</span></div></div><div class="item"><div class="n">06</div><div><h3>관측성</h3><p>세션 로그와 관측성 모듈, API 레퍼런스 723줄 매뉴얼을 갖췄습니다.</p><span class="path">observability.py · MANUAL.md</span></div></div></div></section><section id="stack"><div class="shead"><div class="sidx">02</div><div><h2>구조와 규모</h2><p class="snote">코드·문서 19,771줄 · 저장소 파일 53개</p></div></div><div class="panels"><div class="panel"><div class="ph"><b>저장소 구조</b><span>council-hub/</span></div><pre>council-hub/
+
+  <section id="measured"><div class="shead"><div class="sidx">01 / 실측</div><div><h2>잰 것만 숫자로</h2><p class="snote">표본·측정 조건·한계를 같이 적습니다. 못 잰 것은 못 잼이라고 적습니다.</p></div></div>
+    <p class="bhead"><span>항목 · 표본/조건</span><span>측정값</span><span>한계 · 가정</span></p>
+    <ol class="bench">
+      <li><div><p class="bt2">에이전트 구성</p><span class="bs">표본 · agents.py를 불러 그룹별로 셈</span></div><div class="bv">41명 · 5그룹</div><div class="bl"><b>한계</b> · 코드에 적힌 정의 기준이고, 실행 중 추가한 커스텀 에이전트는 빠졌습니다</div></li>
+      <li><div><p class="bt2">HTTP API</p><span class="bs">표본 · FastAPI 앱에 등록된 라우트를 셈</span></div><div class="bv">97개</div><div class="bl"><b>한계</b> · 기본 문서 라우트 4개를 뺀 수 — 라우트 수는 기능 수와 다릅니다</div></li>
+      <li><div><p class="bt2">백엔드 초기화</p><span class="bs">조건 · 이 PC에서 모듈 불러오기와 앱 생성 1회</span></div><div class="bv">8.1초</div><div class="bl"><b>한계</b> · 모델 키 없이 기동한 값 — 모델 호출 시간은 포함되지 않았습니다</div></li>
+      <li><div><p class="bt2">토론 품질</p><span class="bs">표본 · 실제 안건과 실제 모델</span></div><div class="bv">재지 않음</div><div class="bl"><b>한계</b> · 재사용 가능한 벤치마크가 없고, 재려면 모델 키와 표본 안건이 필요해 이번에 재지 않았습니다</div></li>
+      <li><div><p class="bt2">라우팅 정확도</p><span class="bs">표본 · DB에 임시로 3단 설정(에이전트1 · 그룹council · 전역)을 넣고 resolve 결과를 대조</span></div><div class="bv">5/5 일치</div><div class="bl"><b>한계</b> · 모델 답변 품질이 아니라 「어느 설정이 이기는가」만 확인했습니다</div></li>
+      <li><div><p class="bt2">로컬 모델 경로</p><span class="bs">조건 · 커스텀 공급자 base_url을 127.0.0.1:11434/v1로, OpenAI 호환 스텁 서버에 발언 1건 요청</span></div><div class="bv">1건 반환 · 0.45초</div><div class="bl"><b>한계</b> · 스텁 응답으로 경로와 왕복만 확인했습니다. 실제 로컬 모델의 발언 품질은 재지 않았습니다</div></li>
+      <li><div><p class="bt2">좁은 화면 가로 넘침</p><span class="bs">조건 · 390×844 한 기기</span></div><div class="bv">0px</div><div class="bl"><b>한계</b> · 여러 단말의 글꼴 크기·확대 설정은 재지 않았습니다</div></li>
+    </ol>
+    <p class="bfoot">측정일 2026-12-15 · 이 작업 환경(Linux, 파이썬 3.12) · 같은 저장소 커밋. 에이전트 수·라우트 수·초기화 시간은 명령을 그대로 다시 돌리면 같은 값이 나옵니다.</p>
+  </section>
+
+  <section id="local"><div class="shead"><div class="sidx">02 / 로컬</div><div><h2>백엔드는 이 PC에서, 모델은 고른 곳에서</h2><p class="snote">무엇이 로컬이고, 무엇을 밖에서 불러오는지</p></div></div>
+    <div class="panels">
+      <div class="panel"><div class="ph"><b>PC 안에서 끝남</b><span>127.0.0.1</span></div>
+        <table class="locTable"><tbody>
+          <tr><th scope="row">서버</th><td>백엔드가 127.0.0.1에서 돕니다 — 외부 서버 없음</td></tr>
+          <tr><th scope="row">기록</th><td>세션·히스토리·점수가 로컬 DB와 파일에 남습니다</td></tr>
+          <tr><th scope="row">모델 선택</th><td>에이전트·그룹마다 공급자를 지정합니다</td></tr>
+        </tbody></table>
+      </div>
+      <div class="panel"><div class="ph"><b>밖에서 부르는 것</b><span>키가 있을 때만</span></div>
+        <table class="locTable"><tbody>
+          <tr><th scope="row">발언 생성</th><td>고른 공급자의 모델 1회 호출 = 발언 1건</td></tr>
+          <tr><th scope="row">키</th><td>backend/.env에만 둡니다 — 브라우저로 나가지 않습니다</td></tr>
+          <tr><th scope="row">로컬 모델</th><td>커스텀 공급자에 127.0.0.1 주소를 넣으면 로컬 모델(Ollama·vLLM OpenAI 호환)로 같은 토론이 돕니다</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+    <p class="bfoot"><b>망분리에서 쓰는 길</b> · 커스텀 공급자를 127.0.0.1의 로컬 모델로 두면 발언 생성도 PC 안에서 끝납니다. 다만 모델 가중치와 품질은 직접 준비해야 하고, 이 페이지는 아직 그 조합으로 토론 품질을 재지 않았습니다.</p>
+  </section>
+  <section id="features"><div class="shead"><div class="sidx">03</div><div><h2>조직을 닮은 에이전트 구성</h2><p class="snote">5개 그룹 · 4개 토론 모드 · 멀티 LLM 라우팅</p></div></div><div class="idx"><div class="item"><div class="n">01</div><div><h3>5개 그룹 41명</h3><p>Council 12 · 간사단 7 · 법그룹 12 · 기록전문가 4 · 기록물관리기관 6.</p><span class="path">agents.py</span></div></div><div class="item"><div class="n">02</div><div><h3>4가지 토론 모드</h3><p>자유 토론 · 옥스포드 · 소크라테스 · 패널. 같은 안건도 다른 방식으로 다룹니다.</p><span class="path">debate.py</span></div></div><div class="item"><div class="n">03</div><div><h3>멀티 LLM 라우팅</h3><p>에이전트 → 그룹 → 전역 → 기본 순으로 Claude·GPT·Gemini·Grok·Solar를 배정합니다.</p><span class="path">llm_router.py</span></div></div><div class="item"><div class="n">04</div><div><h3>전문 보존 히스토리</h3><p>히스토리를 줄이지 않고 보존해 세션을 이어서 재개합니다.</p><span class="path">context_manager.py</span></div></div><div class="item"><div class="n">05</div><div><h3>분석·요약·내보내기</h3><p>발언 점수화, 키워드·입장 분석, 토론 요약, 문서 내보내기.</p><span class="path">scorer.py · summary.py</span></div></div><div class="item"><div class="n">06</div><div><h3>관측성</h3><p>세션 로그와 관측성 모듈, API 레퍼런스 723줄 매뉴얼을 갖췄습니다.</p><span class="path">observability.py · MANUAL.md</span></div></div></div></section><section id="stack"><div class="shead"><div class="sidx">04</div><div><h2>구조와 규모</h2><p class="snote">코드·문서 19,771줄 · 저장소 파일 53개</p></div></div><div class="panels"><div class="panel"><div class="ph"><b>저장소 구조</b><span>council-hub/</span></div><pre>council-hub/
 ├── backend/            # FastAPI · 19 modules · port 8765
 │   ├── main.py         # app entry · routers
 │   ├── agents.py       # 41 agents (5 groups)
@@ -239,7 +320,7 @@ footer{margin:88px 0 0;border-top:1px solid var(--line);padding:48px 0 30px}
 <tr><td>HTTP API</td><td>97</td></tr>
 <tr><td>에이전트</td><td>41명 · 5그룹</td></tr>
 <tr><td>토론 모드</td><td>4종</td></tr>
-</tbody></table></div></div></section><section id="start"><div class="shead"><div class="sidx">03</div><div><h2>백엔드와 프론트엔드</h2><p class="snote">키는 backend/.env에만 둡니다.</p></div></div><div class="panels"><div class="panel"><div class="ph"><b>터미널</b><span>sh</span></div><pre><span class="c"># 1) backend</span>
+</tbody></table></div></div></section><section id="start"><div class="shead"><div class="sidx">05</div><div><h2>백엔드와 프론트엔드</h2><p class="snote">키는 backend/.env에만 둡니다.</p></div></div><div class="panels"><div class="panel"><div class="ph"><b>터미널</b><span>sh</span></div><pre><span class="c"># 1) backend</span>
 <span class="k">$</span> cd backend &amp;&amp; pip install -r requirements.txt
 <span class="k">$</span> cp .env.example .env      <span class="c"># ANTHROPIC_API_KEY etc.</span>
 <span class="k">$</span> python main.py            <span class="c"># http://localhost:8765</span>
@@ -252,7 +333,7 @@ footer{margin:88px 0 0;border-top:1px solid var(--line);padding:48px 0 30px}
 <tr><td>법그룹</td><td>12</td></tr>
 <tr><td>기록전문가</td><td>4</td></tr>
 <tr><td>기록물관리기관</td><td>6</td></tr>
-</tbody></table></div></div></section><section id="gallery"><div class="shead"><div class="sidx">04</div><div><h2>인스타그램 카드 8장</h2><p class="snote">1080×1080 · 같은 편집 체계로 다시 그렸습니다.</p></div></div><div class="gal"><a href="carousel/carousel-1-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-1-of-8.png" alt="Council Hub 카드 1" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-2-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-2-of-8.png" alt="Council Hub 카드 2" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-3-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-3-of-8.png" alt="Council Hub 카드 3" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-4-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-4-of-8.png" alt="Council Hub 카드 4" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-5-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-5-of-8.png" alt="Council Hub 카드 5" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-6-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-6-of-8.png" alt="Council Hub 카드 6" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-7-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-7-of-8.png" alt="Council Hub 카드 7" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-8-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-8-of-8.png" alt="Council Hub 카드 8" loading="lazy" width="1080" height="1080"></a></div></section>
+</tbody></table></div></div></section><section id="gallery"><div class="shead"><div class="sidx">06</div><div><h2>인스타그램 카드 8장</h2><p class="snote">1080×1080 · 같은 편집 체계로 다시 그렸습니다.</p></div></div><div class="gal"><a href="carousel/carousel-1-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-1-of-8.png" alt="Council Hub 카드 1" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-2-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-2-of-8.png" alt="Council Hub 카드 2" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-3-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-3-of-8.png" alt="Council Hub 카드 3" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-4-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-4-of-8.png" alt="Council Hub 카드 4" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-5-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-5-of-8.png" alt="Council Hub 카드 5" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-6-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-6-of-8.png" alt="Council Hub 카드 6" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-7-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-7-of-8.png" alt="Council Hub 카드 7" loading="lazy" width="1080" height="1080"></a><a href="carousel/carousel-8-of-8.png" target="_blank" rel="noopener"><img src="carousel/carousel-8-of-8.png" alt="Council Hub 카드 8" loading="lazy" width="1080" height="1080"></a></div></section>
   <div class="note"><div class="lbl">공개 전 점검</div><div><h3>자리표시자만 남긴 키</h3><p>backend/.env.example과 .env.template에는 자리표시자만 있고 실제 키는 저장소에 없습니다. 공개 전 전수 스캔 후 마스킹했으며 이 저장소는 public입니다.</p></div></div>
 </main>
 <footer>
@@ -269,18 +350,57 @@ footer{margin:88px 0 0;border-top:1px solid var(--line);padding:48px 0 30px}
     </div>
     <div class="fcol">
       <h4>실행 안내</h4>
-      <p class="fsmall">이 페이지는 docs/의 정적 쇼케이스입니다. 저장소를 클론한 뒤 03의 명령과 MANUAL.md 절차를 그대로 따르면 됩니다.</p>
+      <p class="fsmall">이 페이지는 docs/의 정적 쇼케이스입니다. 저장소를 클론한 뒤 05의 명령과 MANUAL.md 절차를 그대로 따르면 됩니다.</p>
       <h4>출처 · 고지</h4>
       <p class="fsmall">Claude 웹세션 산출물을 정리한 공개 아카이브입니다. 원본 저장소 changgi/council-hub, GitHub Pages의 docs/로 게시합니다.</p>
     </div>
   </div>
   <div class="fbot">
     <span>Claude web session archive · Top 10</span>
-    <span class="fbot-links"><a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a><a href="https://github.com/changgi">GitHub</a></span>
+    <span class="fbot-links"><a href="#measured">실측</a><a href="#local">로컬</a><a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a><a href="https://github.com/changgi">GitHub</a></span>
   </div>
 </div>
 </footer>
 <script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g3" defer></script>
+<script>
+/* 밝은 종이 — 기본은 어두운 화면, 단추를 누르면 종이 톤. */
+(function () {
+  var KEY = 'ch-theme';
+  var root = document.documentElement;
+  var btn = document.getElementById('themeToggle');
+  if (!btn) return;
+  function isEN() { return (root.getAttribute('lang') || 'ko').indexOf('en') === 0; }
+  function label(kind) {
+    var en = isEN();
+    if (kind === 'toPaper') return en ? 'Light paper' : '밝은 종이';
+    if (kind === 'toDark') return en ? 'Dark screen' : '어두운 화면';
+    return en ? 'Switch to the dark screen' : '어두운 화면으로 보기';
+  }
+  function paint() {
+    var paper = root.getAttribute('data-theme') === 'paper';
+    btn.textContent = paper ? label('toDark') : label('toPaper');
+    btn.setAttribute('aria-pressed', paper ? 'true' : 'false');
+    btn.setAttribute('aria-label', paper ? label('a11yDark') : (isEN() ? 'Switch to light paper' : '밝은 종이로 보기'));
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', paper ? '#f7f3e9' : '#14110f');
+  }
+  var saved = '';
+  try { saved = localStorage.getItem(KEY) || ''; } catch (e) { saved = ''; }
+  if (saved === 'paper' || saved === 'dark') root.setAttribute('data-theme', saved);
+  paint();
+  btn.addEventListener('click', function () {
+    var paper = root.getAttribute('data-theme') === 'paper';
+    var next = paper ? 'dark' : 'paper';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem(KEY, next); } catch (e) { /* noop */ }
+    paint();
+  });
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('.ls a[lang],#lang-switch a[lang]') : null;
+    if (a) setTimeout(paint, 80);
+  }, true);
+})();
+</script>
 <script src="./i18n.js" data-theme="dark" defer></script>
 </body>
 </html>
