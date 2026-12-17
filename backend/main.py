@@ -1103,11 +1103,9 @@ async def debate_ws(websocket: WebSocket):
     config에 resume=True + session_id 포함 시 세션 재개.
     """
     origin = websocket.headers.get("origin")
-    allowed, why = sec.ws_allowed(origin, websocket.headers.get("host"),
-                                  websocket.client.host if websocket.client else None,
-                                  websocket.headers, websocket.query_params, sec.bind_port())
-    if not allowed:
-        log.warning(f"[WS] 거부: {why}  origin={sec.redact(origin, 80)}")
+    deny = sec.ws_deny_reason(origin, websocket.headers, websocket.client, websocket.query_params, sec.bind_port())
+    if deny:
+        log.warning(f"[WS] 거부: {deny}  origin={sec.redact(origin, 160)}")
         await websocket.close(code=1008)
         return
     await websocket.accept()

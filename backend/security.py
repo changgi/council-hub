@@ -277,18 +277,33 @@ def check_fetch_url(url: str) -> str:
 
 
 # ── WebSocket 핸드셰이크 ──────────────────────────────────────────────────────
-def ws_allowed(origin: str | None, host_header: str | None, client_host: str | None,
-               headers, query_params=None, port: int | None = None) -> tuple[bool, str]:
-    """WebSocket 핸드셰이크를 받아도 되는가 → (허용, 거부 이유).
+def _client_host(client) -> str:
+    """`request.client`(Client) · `(host, port)` 튜플 · 문자열 어느 쪽이든 호스트만 꺼낸다."""
+    if client is None:
+        return ""
+    if isinstance(client, str):
+        return client
+    host = getattr(client, "host", None)
+    if host:
+        return str(host)
+    try:
+        return str(client[0])
+    except (TypeError, IndexError, KeyError):
+        return ""
+
+
+def ws_deny_reason(origin: str | None, headers, client=None, query_params=None,
+                   port: int | None = None) -> str:
+    """WebSocket 핸드셰이크를 거부해야 하면 그 이유를, 받아도 되면 빈 문자열을 돌려준다.
 
     · `Origin` 이 있는데 같은 출처도 허용 목록도 아니면 거부(CWE-346 교차 사이트 WebSocket)
     · 이 PC 밖에서 오는 연결은 토큰(`?token=` 또는 `X-API-Token`)이 맞아야 통과
     """
-    if origin and not origin_allowed(origin, host_header, port):
-        return False, "허용되지 않은 출처"
-    if not is_loopback(client_host) and not token_ok(extract_token(headers, query_params)):
-        return False, "원격 연결에 유효한 토큰 없음"
-    return True, ""
+    if origin and not origin_allowed(origin, _header(headers, "host"), port):
+        return "허용되지 않은 출처"
+    if not is_loopback(_client_host(client)) and not token_ok(extract_token(headers, query_params)):
+        return "원격 연결에 유효한 토큰 없음"
+    return ""
 
 
 # ── 비밀값 가리기 ─────────────────────────────────────────────────────────────

@@ -124,16 +124,17 @@ def test_token_roundtrip(monkeypatch):
     assert sec.token_ok(None) is False
 
 
-def test_ws_allowed_matrix(monkeypatch):
+def test_ws_deny_reason_matrix(monkeypatch):
     """핸드셰이크 판정 — 로컬/원격 × 출처 × 토큰."""
-    headers = {"X-API-Token": TOKEN}
     monkeypatch.setenv(sec.TOKEN_ENV, TOKEN)
-    assert sec.ws_allowed(None, "localhost:8765", "127.0.0.1", {}) == (True, "")
-    assert sec.ws_allowed(None, "localhost:8765", "203.0.113.9", {})[0] is False
-    assert sec.ws_allowed(None, "localhost:8765", "203.0.113.9", headers)[0] is True
-    ok, why = sec.ws_allowed("https://evil.example", "localhost:8765", "127.0.0.1", {})
-    assert ok is False and "출처" in why
-    assert sec.ws_allowed("http://localhost:8765", "localhost:8765", "127.0.0.1", {})[0] is True
+    host = {"host": "localhost:8765"}
+    tok = {"host": "localhost:8765", "X-API-Token": TOKEN}
+    assert sec.ws_deny_reason(None, host, "127.0.0.1") == ""
+    assert sec.ws_deny_reason(None, host, ("203.0.113.9", 5000)) == "원격 연결에 유효한 토큰 없음"
+    assert sec.ws_deny_reason(None, tok, "203.0.113.9") == ""
+    assert "출처" in sec.ws_deny_reason("https://evil.example", host, "127.0.0.1")
+    assert sec.ws_deny_reason("http://localhost:8765", host, "127.0.0.1") == ""
+    assert sec.ws_deny_reason(None, host, None) == "원격 연결에 유효한 토큰 없음"
 
 
 def test_extract_token_sources(monkeypatch):
