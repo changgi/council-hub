@@ -1,0 +1,80 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: 시크릿 스캔 (평문 키 커밋 차단)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 키 패턴 전수 검사
+        run: |
+          python - <<'PY'
+          import re, subprocess, sys
+
+          PATTERNS = (
+              r"sk-ant-[A-Za-z0-9_\-]{20,}",
+              r"sk-[A-Za-z0-9]{32,}",
+              r"xai-[A-Za-z0-9_\-]{20,}",
+              r"AIza[0-9A-Za-z_\-]{30,}",
+              r"up-[A-Za-z0-9]{24,}",
+              r"ghp_[A-Za-z0-9]{30,}",
+              r"\d{9,10}:AA[A-Za-z0-9_\-]{30,}",      # 텔레그램 봇 토큰
+          )
+          files = subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split()
+          hits = []
+          for f in files:
+              try:
+                  text = open(f, encoding="utf-8").read()
+              except (OSError, UnicodeDecodeError):
+                  continue
+              for pat in PATTERNS:
+                  for m in re.finditer(pat, text):
+                      hits.append(f"{f}: {m.group(0)[:8]}…")
+          print("\n".join(hits) if hits else "평문 키 0건")
+          sys.exit(1 if hits else 0)
+          PY
+
+  backend:
+    name: 접근 통제·CORS·WebSocket 시험
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: 의존성
+        # requirements-dev.txt 의 버전 범위를 쓴다(소규모 유틸리티 — 잠금 파일은 두지 않음)
+        run: pip install -r backend/requirements-dev.txt  # nextsast:ignore SBOM-NO-LOCKFILE — 버전 범위 고정
+      - name: pytest (backend/tests)
+        run: python -m pytest backend/tests -q
+        env:
+          # 시험은 토큰·출처를 직접 넣고 빼므로 .env 없이 돈다
+          LOG_LEVEL: warning
+
+  frontend:
+    name: 타입 검사·빌드
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
