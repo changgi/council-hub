@@ -283,7 +283,7 @@ def test_ws_foreign_origin_closed(client_factory):
 
 # ── 7. 비밀값 가리기 · SSRF ────────────────────────────────────────────────────
 def test_redact_hides_keys():
-    text = "Error: invalid api_key=sk-ant-api03-ABCDEFGH12345678 for request"
+    text = "Error: invalid api_key=sk-ant-api03-ABCDEFGH12345678 for request"  # ci-secret-scan: allow-dummy
     out = sec.redact(text)
     assert "sk-ant" not in out
     assert "***" in out
