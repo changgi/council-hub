@@ -6,10 +6,10 @@ __pycache__/
 venv/
 env/
 
-# DB & runtime data
-backend/council_hub.db
-backend/uploads/
-backend/sessions/
+# DB & runtime data (backend/ 에서 실행하든 저장소 루트에서 시험하든 같은 이름)
+council_hub.db
+uploads/
+sessions/
 
 # Env
 .env

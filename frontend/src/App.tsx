@@ -35,6 +35,7 @@ import {
   resolveLLM, testLLMConnection,
   fetchCustomProviders, saveCustomProvider, deleteCustomProvider,
   fetchWebhooks, addWebhook, deleteWebhook,
+  authHeaders,
 } from "./api";
 import type {
   PipelineDoc, RagChunk, ObsSummary, ObsTrace,
@@ -1045,7 +1046,7 @@ function RetrospectiveModal({ sessionId, topic, onClose, onSetTopic, agentMap }:
       .finally(() => setLoading(false));
     // 참여 에이전트 로드
     if (agentMap) {
-      fetch(`/api/sessions/${sessionId}`)
+      fetch(`/api/sessions/${sessionId}`, { headers: authHeaders() })
         .then(r => r.json())
         .then(s => {
           const ids: number[] = s.participant_agent_ids || [];
@@ -1270,7 +1271,7 @@ function ChatHistoryModal({ onClose, onLoad, agentMap }: {
 
   const doLoad = async (s: any) => {
     try {
-      const res = await (await fetch(`/api/agent-chat/sessions/${s.id}`)).json();
+      const res = await (await fetch(`/api/agent-chat/sessions/${s.id}`, { headers: authHeaders() })).json();
       const msgs = (res.messages || []).map((m: any) => ({
         role: m.role === "user" ? "user" : "agent",
         text: m.content,
@@ -1389,7 +1390,7 @@ function AgentGroupStatsModal({ onClose }: { onClose: () => void }) {
       .catch(() => {})
       .finally(() => setLoading(false));
     // 히트맵 데이터 로드
-    fetch("/api/analytics/activity-heatmap")
+    fetch("/api/analytics/activity-heatmap", { headers: authHeaders() })
       .then(r => r.json())
       .then(d => setHeatmap(d))
       .catch(() => {});
@@ -3110,7 +3111,7 @@ function GroupManagerModal({
           : "")
       );
       // 목록 새로고침
-      const newGroups = await (await fetch("/api/custom-groups")).json();
+      const newGroups = await (await fetch("/api/custom-groups", { headers: authHeaders() })).json();
       const newList: CustomGroup[] = newGroups.groups || [];
       setList(newList);
       onSaved(newList);
@@ -3157,7 +3158,7 @@ function GroupManagerModal({
       const result = await bulkImportAgents(agents, overwrite);
       setCsvImportMsg(`✓ ${result.imported}명 추가 (건너뜀: ${result.skipped})`);
       // 에이전트 목록 새로고침 (GroupManagerModal은 onSaved 없으므로 page reload 유도)
-      const newGroups = await (await fetch("/api/custom-groups")).json();
+      const newGroups = await (await fetch("/api/custom-groups", { headers: authHeaders() })).json();
       const newList: CustomGroup[] = newGroups.groups || [];
       setList(newList);
       onSaved(newList);

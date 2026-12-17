@@ -15,7 +15,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -43,6 +43,7 @@ from queue_manager import queue_runner
 import analytics as analytics_module
 import keywords as keywords_module
 import compare as compare_module
+import security as sec
 
 app = FastAPI(title="Council Hub API", version="5.0.0")
 
@@ -60,8 +61,44 @@ class _ReqLog(BaseHTTPMiddleware):
         lvl(f"HTTP {req.method} {req.url.path} → {code}  {ms}ms")
         return resp
 
+class _RemoteGuard(BaseHTTPMiddleware):
+    """이 PC 밖에서 오는 /api/* 요청을 토큰으로 막고, 허용되지 않은 출처를 끊는다.
+
+    정책과 환경변수는 security.py 머리말 참조. 여기서는 판정만 한다.
+      · Origin 이 있는데 같은 출처도 허용 목록도 아니면 → 403 (교차 출처 호출 차단)
+      · 루프백이 아닌 클라이언트의 /api/* 는 COUNCIL_API_TOKEN 필요 → 없거나 틀리면 401
+    루프백(이 PC) 요청과 정적 파일(frontend/dist)은 그대로 통과한다.
+    """
+
+    async def dispatch(self, req: _Req, call_next):
+        origin = req.headers.get("origin")
+        if origin and not sec.origin_allowed(origin, req.headers.get("host"), sec.bind_port()):
+            log.warning(f"차단: 허용되지 않은 출처  origin={sec.redact(origin, 80)}")
+            return JSONResponse({"detail": "허용되지 않은 출처입니다."}, status_code=403)
+
+        client_host = req.client.host if req.client else None
+        if req.url.path.startswith("/api/") and not sec.is_loopback(client_host):
+            if not sec.token_ok(sec.extract_token(req.headers, req.query_params)):
+                log.warning(f"차단: 원격 API 요청에 유효한 토큰 없음  {req.method} {req.url.path}")
+                return JSONResponse(
+                    {"detail": "원격 접근에는 X-API-Token 헤더(COUNCIL_API_TOKEN)가 필요합니다."},
+                    status_code=401,
+                    headers={"WWW-Authenticate": "Bearer"},
+                )
+        return await call_next(req)
+
+
+# 미들웨어는 나중에 붙인 것이 바깥이다 — CORS 가 가장 바깥이어야 401·403 에도 CORS 헤더가 붙는다.
+app.add_middleware(_RemoteGuard)
 app.add_middleware(_ReqLog)
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=sec.allowed_origins(sec.bind_port()),   # 같은 출처 + 이 PC 개발 서버 + COUNCIL_ALLOWED_ORIGINS
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-API-Token", "X-Auth-Token", "Authorization"],
+    max_age=600,
+)
 
 UPLOAD_DIR = Path("uploads")
 SESSIONS_DIR = Path("sessions")
@@ -72,7 +109,8 @@ log.info("=" * 60)
 log.info("Council Hub API v9.5 시작")
 log.info(f"  UPLOAD_DIR   = {UPLOAD_DIR.resolve()}")
 log.info(f"  SESSIONS_DIR = {SESSIONS_DIR.resolve()}")
-log.info(f"  API_KEY      = {'설정됨 ✓' if os.getenv('ANTHROPIC_API_KEY') else '⚠ 미설정!'}")
+log.info(f"  Claude 키     = {'설정됨' if os.getenv('ANTHROPIC_API_KEY') else '미설정'}")
+log.info(f"  {sec.mode_line(sec.bind_host(), sec.bind_port())}")
 log.info("=" * 60)
 
 database.init_db()
@@ -84,7 +122,7 @@ _active_sessions: dict[str, dict] = {}
 
 # ─── Agents ──────────────────────────────────────────────────────────────────
 
-@app.get("/api/agents")
+@app.get("/api/agents")   # nextsast:ignore VIBE-AUTH-MISSING — 인증은 _RemoteGuard 미들웨어(security.py)가 /api 전체에 건다
 def get_agents(group: str = ""):
     agents_ = ALL_AGENTS if not group else [a for a in ALL_AGENTS if a.get("group") == group]
     return {"agents": [{k: v for k, v in a.items() if k != "persona"} for a in agents_]}
@@ -1039,9 +1077,13 @@ async def upload_file(file: UploadFile = File(...)):
 @app.post("/api/fetch-link")
 async def fetch_link(url: str = Query(...)):
     try:
+        target = sec.check_fetch_url(url)      # http(s) 만 · 메타데이터 주소 차단(SSRF)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    try:
         async with httpx.AsyncClient(follow_redirects=True, timeout=15,
                                       headers={"User-Agent": "Mozilla/5.0"}) as c:
-            r = await c.get(url); r.raise_for_status()
+            r = await c.get(target); r.raise_for_status()
             text = re.sub(r'<(script|style)[^>]*>.*?</\1>', '', r.text, flags=re.DOTALL|re.IGNORECASE)
             text = re.sub(r'<[^>]+>', ' ', text)
             text = re.sub(r'\s+', ' ', text).strip()[:8000]
@@ -1060,13 +1102,21 @@ async def debate_ws(websocket: WebSocket):
     신규 토론 시작.
     config에 resume=True + session_id 포함 시 세션 재개.
     """
+    origin = websocket.headers.get("origin")
+    allowed, why = sec.ws_allowed(origin, websocket.headers.get("host"),
+                                  websocket.client.host if websocket.client else None,
+                                  websocket.headers, websocket.query_params, sec.bind_port())
+    if not allowed:
+        log.warning(f"[WS] 거부: {why}  origin={sec.redact(origin, 80)}")
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
     ws_id = uuid.uuid4().hex[:6]
     log.info(f"[WS:{ws_id}] WebSocket 연결 수락")
 
     api_key = os.getenv("ANTHROPIC_API_KEY", "")
     if not api_key:
-        log.error(f"[WS:{ws_id}] ANTHROPIC_API_KEY 미설정 — 연결 종료")
+        log.error(f"[WS:{ws_id}] Claude 키 미설정 — 연결 종료")
         await websocket.send_json({"type": "error", "message": "ANTHROPIC_API_KEY 미설정"})
         await websocket.close()
         return
@@ -1728,7 +1778,8 @@ async def test_llm_connection(body: ProviderSettingBody):
                 "안녕. '연결 성공'이라고만.", 50, 0.5, None)
         return {"ok": True, "response": text[:200], "tokens": {"in": inp, "out": out}}
     except Exception as e:
-        return {"ok": False, "error": str(e)}
+        # 제공자 오류 문장에 키가 섞여 나오는 경우가 있어 가리고 길이를 줄인다
+        return {"ok": False, "error": sec.redact(e)}
     finally:
         if original:
             _os.environ[env_key] = original
@@ -2071,11 +2122,14 @@ if frontend_dist.exists():
     app.mount("/", StaticFiles(directory=str(frontend_dist), html=True), name="frontend")
 
 if __name__ == "__main__":
-    import uvicorn, os as _os, threading, webbrowser, time
+    import uvicorn, threading, webbrowser, time
 
-    port = int(_os.getenv("PORT", 8765))
-    host = _os.getenv("HOST", "0.0.0.0")
+    port = sec.bind_port()
+    host = sec.bind_host()          # 기본 127.0.0.1 — 원격은 HOST=0.0.0.0 + COUNCIL_API_TOKEN
     url  = f"http://localhost:{port}"
+
+    # 원격 바인딩인데 토큰이 없으면 여기서 멈춘다(fail-closed). 안내는 security.startup_report
+    sec.startup_report(host, port)
 
     def _open_browser():
         time.sleep(1.5)   # 서버 준비 대기
@@ -2083,4 +2137,6 @@ if __name__ == "__main__":
 
     threading.Thread(target=_open_browser, daemon=True).start()
     print(f"\n  ⬡ Council Hub → {url}\n")
-    uvicorn.run("main:app", host=host, port=port, reload=False)
+    # access_log=False — 원격 토큰이 ?token= 으로 한 번 주소에 실리므로 uvicorn 접속 로그에 남기지 않는다.
+    # 요청 기록은 _ReqLog 미들웨어가 경로·상태·응답시간만 남긴다.
+    uvicorn.run(app, host=host, port=port, reload=False, access_log=False)

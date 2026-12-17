@@ -173,19 +173,55 @@ cp backend/.env.example backend/.env
 ANTHROPIC_API_KEY=sk-ant-...
 
 # 선택 (기본값 사용 가능)
-BACKEND_HOST=0.0.0.0
-BACKEND_PORT=8000
-DB_PATH=./council.db
+HOST=127.0.0.1          # 이 PC에서만 접속. 원격 공유는 0.0.0.0 + COUNCIL_API_TOKEN
+PORT=8765
 SESSIONS_DIR=./sessions
 ```
+
+| 변수 | 기본 | 뜻 |
+|---|---|---|
+| `HOST` | `127.0.0.1` | 바인딩 주소. `0.0.0.0` 이면 원격 허용 — **토큰이 없으면 서버가 뜨지 않는다** |
+| `PORT` | `8765` | 포트 |
+| `COUNCIL_API_TOKEN` | (없음) | 원격 접근 토큰. 원격 `/api/*` 는 `X-API-Token`(또는 `Authorization: Bearer`)이 필요 |
+| `COUNCIL_ALLOWED_ORIGINS` | (없음) | 브라우저에 허용할 추가 출처(쉼표 구분). `*` 는 받지 않는다 |
+| `COUNCIL_FETCH_ALLOW_METADATA` | `0` | `1` 이면 링크 가져오기가 클라우드 메타데이터 주소도 허용 |
+
+### 5-1. 원격에 공유할 때
+
+기본값(`127.0.0.1`)은 이 PC의 브라우저에서만 접속된다. 같은 네트워크의 태블릿·다른 PC에서 쓰려면:
+
+```bash
+# 1) 토큰 만들기
+python -c "import secrets;print(secrets.token_urlsafe(24))"
+
+# 2) backend/.env
+HOST=0.0.0.0
+COUNCIL_API_TOKEN=<위에서 만든 값>
+
+# 3) 실행 후 브라우저에서 (한 번만)
+#    http://<이 PC의 IP>:8765/?token=<토큰>
+#    → 토큰은 브라우저에 저장되고 주소창에서는 지워진다.
+```
+
+명령줄·다른 프로그램에서 부를 때는 헤더로 보낸다.
+
+```bash
+curl -H "X-API-Token: $COUNCIL_API_TOKEN" http://<이 PC의 IP>:8765/api/agents
+```
+
+CORS 는 **같은 출처 + 이 PC의 개발 서버(3000·5173·8000·8765)** 만 허용한다.
+다른 도메인에서 부르려면 `COUNCIL_ALLOWED_ORIGINS=https://hub.example.com` 처럼 적는다.
 
 ---
 
 ## 6. 서버 실행
 
 ```bash
-# 백엔드
+# 백엔드 (기본값: 이 PC 전용 http://127.0.0.1:8765)
 cd backend && python main.py
+
+# 원격 공유 (같은 네트워크에서 접속 허용 — COUNCIL_API_TOKEN 필수)
+HOST=0.0.0.0 COUNCIL_API_TOKEN=<토큰> python main.py
 
 # 프론트엔드 (새 터미널)
 cd frontend && npm run dev
@@ -673,6 +709,16 @@ POST /api/templates
 ```bash
 python check.py  # 환경 검증 → API 키, 포트, 패키지 확인
 ```
+`⚠ 원격 바인딩에는 인증 토큰이 필요합니다 — 서버를 시작하지 않습니다` 가 나오면
+`HOST=0.0.0.0` 인데 `COUNCIL_API_TOKEN` 이 없는 것이다. 토큰을 넣거나 `HOST=127.0.0.1` 로 되돌린다.
+
+**다른 기기에서 열면 "원격 접근에는 X-API-Token 헤더…" 401**
+주소 뒤에 `?token=<COUNCIL_API_TOKEN>` 을 붙여 한 번 열면 브라우저가 기억한다.
+API 를 직접 부를 때는 `X-API-Token` 헤더를 넣는다.
+
+**브라우저 콘솔에 CORS 오류**
+`Origin` 이 허용 목록에 없다. 같은 출처로 열거나(백엔드가 `frontend/dist` 를 서빙)
+`COUNCIL_ALLOWED_ORIGINS` 에 그 출처를 적는다. `*` 는 일부러 받지 않는다.
 
 **토론이 시작되지 않음**
 1. 브라우저 콘솔 확인 (F12)

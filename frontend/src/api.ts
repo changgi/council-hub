@@ -3,8 +3,42 @@ import type {
   TokenStats, PresetTopic, CustomAgentDraft, DebateTemplate, AgentGroup, AgentGroupMeta, Reactions,
 } from "./types";
 
-const BASE = (import.meta as any).env?.VITE_API_URL || "http://localhost:8000";
-const WS_BASE = BASE.replace(/^http/, "ws");
+// ── 서버 주소 ────────────────────────────────────────────────────────────
+// 기본은 **같은 출처**(빈 문자열) — 백엔드가 frontend/dist 를 직접 서빙할 때(/:8765)와
+// Vite 개발 서버의 프록시(/:3000 → :8000) 모두 이대로 동작한다.
+// 다른 곳의 API 를 쓰려면 .env 의 VITE_API_URL 로 지정한다.
+const BASE = (import.meta as any).env?.VITE_API_URL || "";
+const WS_ORIGIN = BASE
+  ? BASE.replace(/^http/, "ws")
+  : `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}`;
+
+// ── 원격 접근 토큰 ────────────────────────────────────────────────────────
+// 원격(HOST=0.0.0.0)으로 띄운 서버는 /api 에 COUNCIL_API_TOKEN 을 요구한다.
+// http://<서버>/?token=<토큰> 으로 한 번 열면 여기에 저장되고 주소창에서는 지운다.
+const TOKEN_KEY = "council_api_token";
+function loadTokenFromUrl(): void {
+  try {
+    const u = new URL(location.href);
+    const t = u.searchParams.get("token");
+    if (!t) return;
+    localStorage.setItem(TOKEN_KEY, t);
+    u.searchParams.delete("token");
+    history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+  } catch { /* localStorage 없이도 동작에는 지장 없음 */ }
+}
+loadTokenFromUrl();
+
+export const apiToken = (): string => {
+  try { return localStorage.getItem(TOKEN_KEY) || ""; } catch { return ""; }
+};
+export const setApiToken = (t: string): void => {
+  try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY); } catch {}
+};
+/** 원격 접근용 헤더 — App.tsx 의 직접 fetch() 도 이걸 쓴다. */
+export const authHeaders = (): Record<string, string> => {
+  const t = apiToken();
+  return t ? { "X-API-Token": t } : {};
+};
 
 // ── 프론트엔드 로거 ──────────────────────────────────────────────────────
 const LOG_LEVEL = (import.meta as any).env?.VITE_LOG_LEVEL || "debug";
@@ -27,14 +61,20 @@ const req = async (path: string, opts: RequestInit = {}) => {
   const t0 = performance.now();
   const method = (opts.method || "GET").toUpperCase();
   clog.debug(`→ ${method} ${path}`);
+  const headers = new Headers(opts.headers as HeadersInit | undefined);
+  const t = apiToken();
+  if (t && !headers.has("X-API-Token")) headers.set("X-API-Token", t);
   try {
-    const res = await fetch(`${BASE}${path}`, opts);
+    const res = await fetch(`${BASE}${path}`, { ...opts, headers });
     const ms = Math.round(performance.now() - t0);
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
       const msg = (err as any).detail || `HTTP ${res.status}`;
+      const hint = (res.status === 401 && !t)
+        ? " — 주소 뒤에 ?token=<토큰> 을 붙여 한 번 열면 기억합니다"
+        : "";
       clog.error(`✗ ${method} ${path} → ${res.status}  ${ms}ms  "${msg}"`);
-      throw new Error(msg);
+      throw new Error(msg + hint);
     }
     clog.debug(`✓ ${method} ${path} → ${res.status}  ${ms}ms`);
     return res;
@@ -148,8 +188,9 @@ export function createDebateWS(
   let ws: WebSocket;
 
   function connect() {
-    const wsUrl = `${WS_BASE}/ws/debate`;
-    clog.info(`[WS] 연결 시도  attempt=${attempt+1}  url=${wsUrl}`);
+    const t = apiToken();
+    const wsUrl = `${WS_ORIGIN}/ws/debate${t ? `?token=${encodeURIComponent(t)}` : ""}`;
+    clog.info(`[WS] 연결 시도  attempt=${attempt+1}  url=${WS_ORIGIN}/ws/debate`);
     ws = new WebSocket(wsUrl);
     const t0 = performance.now();
 

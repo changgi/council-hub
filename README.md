@@ -97,3 +97,27 @@ npm run dev                   # Vite 개발 서버
 
 - 커밋 전 텔레그램 봇 토큰·API 키·비밀번호 전수 스캔(0건), `.env`·`private/`·키 패턴은 `.gitignore`로 차단
 - `.env.example`의 값은 자리표시자입니다. 실제 키를 커밋하지 마세요.
+
+### 접속 정책 (2026-12-18)
+
+이 앱은 원래 **내 PC에서 혼자 쓰는 도구** 전제로 `0.0.0.0` 에 열리고 `/api/*` 에 인증이 없었습니다.
+그래서 같은 네트워크의 누구나(포트가 그대로 열려 있으면 인터넷에서도) **이 PC의 API 키로 토론을 돌리고,
+세션을 지우고, 페르소나·프로바이더 설정을 바꾸고, 파일을 올릴 수 있었습니다**(CWE-306 · CWE-942).
+지금의 기본값은 다음과 같습니다 — 정책은 `backend/security.py` 한 곳에 모여 있습니다.
+
+| 항목 | 기본값 | 뜻 |
+|---|---|---|
+| 바인딩 | `HOST=127.0.0.1` | 이 PC의 브라우저에서만 접속 |
+| 원격 접근 | `HOST=0.0.0.0` + `COUNCIL_API_TOKEN` | **토큰이 없으면 서버가 뜨지 않습니다**(fail-closed). 원격 `/api/*` 는 `X-API-Token`(또는 `Authorization: Bearer`) 필요 |
+| 브라우저(원격) | `http://<이 PC IP>:8765/?token=<토큰>` | 한 번 열면 토큰을 기억하고 주소창에서는 지웁니다 |
+| CORS | 같은 출처 + 이 PC 개발 서버(3000·5173·8000·8765) | 그 밖의 출처는 `COUNCIL_ALLOWED_ORIGINS` 에 적은 것만. `*` 는 받지 않습니다 |
+| WebSocket `/ws/debate` | 핸드셰이크에서 `Origin` 검사 | 원격 연결은 `?token=` 필요 |
+| 링크 가져오기(`/api/fetch-link`) | http·https 만 | 클라우드 메타데이터·링크로컬 주소는 차단(SSRF) |
+
+이 PC에서 쓰는 지금의 흐름(`python main.py` → `http://localhost:8765`, `npm run dev` → `:3000`)은
+토큰 없이 그대로 동작합니다. 자세한 절차는 `MANUAL.md` §5-1.
+
+```bash
+# 시험 (접근 통제·CORS·WebSocket 회귀 56건)
+cd backend && python -m pytest tests/ -q
+```

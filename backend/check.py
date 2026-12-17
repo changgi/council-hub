@@ -22,8 +22,9 @@ for pkg in ["fastapi","uvicorn","anthropic","aiofiles","httpx","dotenv","pydanti
 section("3. API 키")
 from dotenv import load_dotenv; load_dotenv()
 key = os.getenv("ANTHROPIC_API_KEY","")
-if key.startswith("sk-ant-"): ok(f"ANTHROPIC_API_KEY (sk-ant-...{key[-6:]})")
-elif key: warn(f"형식 이상: {key[:12]}...")
+# 콘솔에도 키 자체는 찍지 않는다 — 형식과 설정 여부만 본다
+if key.startswith("sk-ant-"): ok("ANTHROPIC_API_KEY 형식 확인 (sk-ant-…, 값은 표시하지 않음)")
+elif key: warn("ANTHROPIC_API_KEY 형식이 sk-ant- 로 시작하지 않습니다")
 else: fail(".env에 ANTHROPIC_API_KEY 없음")
 
 section("4. DB v5 초기화")

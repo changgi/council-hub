@@ -1,0 +1,4 @@
+# Council Hub — 개발·시험용 의존성 (CI 는 이것을 설치한다)
+-r requirements.txt
+pytest>=8.0
+httpx>=0.27.0

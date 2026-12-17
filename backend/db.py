@@ -489,8 +489,14 @@ def list_sessions_meta(limit: int = 50, offset: int = 0) -> list[dict]:
 
 def delete_session(session_id: str) -> bool:
     with db() as conn:
-        for tbl in ("exchanges", "secretary_responses", "attachments", "rounds"):
-            conn.execute(f"DELETE FROM {tbl} WHERE session_id=?", (session_id,))
+        # 테이블 이름을 SQL 문자열에 넣지 않는다 — 목록은 상수지만 f-string 은 쓰지 않는다
+        for sql in (
+            "DELETE FROM exchanges WHERE session_id=?",
+            "DELETE FROM secretary_responses WHERE session_id=?",
+            "DELETE FROM attachments WHERE session_id=?",
+            "DELETE FROM rounds WHERE session_id=?",
+        ):
+            conn.execute(sql, (session_id,))
         cur = conn.execute("DELETE FROM sessions WHERE id=?", (session_id,))
         return cur.rowcount > 0
 
@@ -668,7 +674,8 @@ def load_templates() -> list[dict]:
 
 def increment_template_use(tpl_id: str) -> None:
     with db() as conn:
-        conn.execute("UPDATE debate_templates SET used_count = used_count+1 WHERE id=?", (tpl_id,))
+        # `+1` 은 SQL 산술이고 값은 바인딩(? )된다 — 문자열 연결이 아니다
+        conn.execute("UPDATE debate_templates SET used_count = used_count+1 WHERE id=?", (tpl_id,))  # nextsast:ignore ULTRA-SQLI-001 — 산술 +1, 값은 파라미터
 
 
 def delete_template(tpl_id: str) -> bool:

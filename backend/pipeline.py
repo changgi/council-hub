@@ -183,7 +183,8 @@ def _extract_pdf_text(path: str) -> tuple[str, str]:
 # ─── 문서 해시 (중복 방지) ────────────────────────────────────────────────────
 
 def _content_hash(text: str) -> str:
-    return hashlib.md5(text.encode()).hexdigest()[:12]
+    # 문서 식별자(중복 방지) — 충돌 공격에 강한 SHA-256 을 쓴다(MD5 는 지문 용도라도 쓰지 않는다)
+    return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
 # ─── 핵심: ingest_document ────────────────────────────────────────────────────
