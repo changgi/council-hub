@@ -27,6 +27,20 @@ if key.startswith("sk-ant-"): ok("ANTHROPIC_API_KEY 형식 확인 (sk-ant-…, �
 elif key: warn("ANTHROPIC_API_KEY 형식이 sk-ant- 로 시작하지 않습니다")
 else: fail(".env에 ANTHROPIC_API_KEY 없음")
 
+section("3-1. 접근 정책")
+try:
+    import security as sec
+    host, port = sec.bind_host(), sec.bind_port()
+    print(f"  · {sec.mode_line(host, port)}")
+    if sec.is_remote_bind(host) and not sec.api_token():
+        fail(f"원격 바인딩({host})에 COUNCIL_API_TOKEN 이 없습니다 — 서버가 뜨지 않습니다")
+    elif sec.is_remote_bind(host):
+        ok(f"원격 허용 — 토큰 필요({len(sec.api_token())}자), 허용 출처 {len(sec.allowed_origins(port))}곳")
+    else:
+        ok(f"이 PC 전용({host}:{port}) — 토큰 없이 사용")
+except Exception as e:
+    fail(f"접근 정책 확인 오류: {e}")
+
 section("4. DB v5 초기화")
 try:
     from db import init_db, save_template, load_templates, delete_template
