@@ -73,6 +73,10 @@ jobs:
         env:
           # 시험은 토큰·출처를 직접 넣고 빼므로 .env 없이 돈다
           LOG_LEVEL: warning
+      - name: 게이트 자기시험 (결함 주입 — 실제로 멈추는가)
+        run: python3 scripts/gate_selftest.py
+      - name: 문서–코드 수치 동기화
+        run: python3 scripts/verify_doc_sync.py --gate
 
   frontend:
     name: 타입 검사·빌드
