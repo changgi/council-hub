@@ -19,8 +19,8 @@ Python(FastAPI) 백엔드 + React/TypeScript 프론트엔드. Claude · GPT · G
 
 | 구분 | 실측 |
 |---|---|
-| 코드·문서 | 19,771줄 (프론트 `src` 9,567 + 백엔드 `*.py` 8,691 + 문서 1,513) |
-| 백엔드 모듈 | 19개 (`main.py` 2,086줄 · 나머지 라우터/엔진) |
+| 코드·문서 | 20,521줄 (프론트 `src` 9,609 + 백엔드 `*.py` 9,141 + 문서 1,771) |
+| 백엔드 모듈 | 20개 (`main.py` 2,140줄 · 나머지 라우터/엔진) |
 | REST API | 97개 (`MANUAL.md` §16 API 레퍼런스) |
 | 에이전트 | 41명 / 5그룹 (Council 12 · 간사단 7 · 법그룹 12 · 기록전문가 4 · 기록물관리기관 6) |
 | 토론 모드 | 자유 토론 · 옥스포드 · 소크라테스 · 패널 |
@@ -30,7 +30,7 @@ Python(FastAPI) 백엔드 + React/TypeScript 프론트엔드. Claude · GPT · G
 ```
 .
 ├── README.md                 # 이 문서
-├── MANUAL.md                 # 실행·사용 매뉴얼 723줄 (API 레퍼런스·트러블슈팅 포함)
+├── MANUAL.md                 # 실행·사용 매뉴얼 769줄 (API 레퍼런스·트러블슈팅 포함)
 ├── start.bat / start.sh      # 백엔드+프론트 원클릭 실행
 ├── backend/                  # FastAPI 서버
 │   ├── main.py               # 앱 진입점·라우터 등록
@@ -121,3 +121,13 @@ npm run dev                   # Vite 개발 서버
 # 시험 (접근 통제·CORS·WebSocket 회귀 56건)
 cd backend && python -m pytest tests/ -q
 ```
+
+## 🚦 게이트 (자기시험 · 문서 수치)
+
+```bash
+python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(4케이스)
+python3 scripts/verify_doc_sync.py --gate   # 문서–코드 수치 동기화 — 지난 값이 현재 주장으로 남으면 실패
+```
+
+`scripts/gate_selftest.json` 이 `python -m pytest backend/tests -q`(접근 통제·CORS·WebSocket 회귀 56개)를 결함 주입 대상으로 삼는다(기본 바인딩 0.0.0.0 노출 · CORS 와일드카드 `*` 허용 · 원격 `/api` 토큰 게이트 해제).
+문서 수치는 `scripts/doc_sync_facts.json`(에이전트 41명 · REST API 97개 · 보안 회귀 시험 56개)을 저장소 실물과 대조한다.

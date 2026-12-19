@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "updated": "2026-12-19",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README 와 저장소 실물에서 다시 잰 것만 적는다(2026-12-19).",
+  "scan": [
+    "README.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b20\\d{2}\\.\\s?\\d{2}\\.\\s?\\d{2}\\b",
+    "\\b20\\d{2}년\\s?\\d{1,2}월",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {},
+  "facts": [
+    {
+      "id": "agents",
+      "project": "council-hub",
+      "label": "에이전트 수 (backend/agents.py)",
+      "value": "41",
+      "as_of": "2026-12-19",
+      "source": "README 「41명 에이전트」 ↔ backend/agents.py COUNCIL_AGENTS 의 id 항목 = 41 (council 12 · secretary 7 · legal 12 · records 4 · archives 6)",
+      "stale": [
+        "40명 에이전트",
+        "42명 에이전트",
+        "39명 에이전트"
+      ],
+      "severity": "fail",
+      "why": "에이전트를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "backend/agents.py",
+        "pattern": "\"id\":\\s*\\d+,"
+      }
+    },
+    {
+      "id": "api-routes",
+      "project": "council-hub",
+      "label": "API 라우트 수 (backend/main.py 의 @app 데코레이터)",
+      "value": "97",
+      "as_of": "2026-12-19",
+      "source": "README 「REST API 97개」 ↔ backend/main.py 의 @app.(get|post|put|patch|delete|websocket)( = 97 (HTTP 96 + WebSocket 1)",
+      "stale": [
+        "REST API 96개",
+        "REST API 98개",
+        "REST API 90개"
+      ],
+      "severity": "fail",
+      "why": "라우트를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "backend/main.py",
+        "pattern": "@app\\.(?:get|post|put|patch|delete|websocket)\\("
+      }
+    },
+    {
+      "id": "security-tests",
+      "project": "council-hub",
+      "label": "접근 통제·CORS·WebSocket 회귀 시험 수 (backend/tests)",
+      "value": "56",
+      "as_of": "2026-12-19",
+      "source": "README 「회귀 56건」 ↔ {py} -m pytest backend/tests --collect-only -q → 56 tests collected · pytest -q 56 passed",
+      "stale": [
+        "회귀 50건",
+        "회귀 54건",
+        "회귀 55건",
+        "회귀 57건"
+      ],
+      "severity": "fail",
+      "why": "시험을 더하거나 지우면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -m pytest backend/tests --collect-only -q",
+        "pattern": "(\\d+) tests collected",
+        "timeout": 120
+      }
+    }
+  ]
+}
