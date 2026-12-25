@@ -1,0 +1,64 @@
+{
+  "schema": "verify-recipe.v1",
+  "project": "council-hub",
+  "stack": "python-api",
+  "build": [
+    "python3 -m pip install -q -r backend/requirements-dev.txt",
+    "cd frontend && npm ci --no-audit --no-fund",
+    "cd frontend && npm run build"
+  ],
+  "launch": {
+    "command": "cd backend && HOST=127.0.0.1 PORT=8765 python3 -m uvicorn main:app --host 127.0.0.1 --port 8765",
+    "port": 8765,
+    "health_url": "http://127.0.0.1:8765/api/agents",
+    "ready_timeout_s": 60
+  },
+  "checks": [
+    {
+      "name": "api-agents-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8765/api/agents",
+      "expect": { "exit_code": 0, "contains": "200" }
+    },
+    {
+      "name": "api-agents-41",
+      "command": "python3 -c \"import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8765/api/agents')); print('agents', len(d['agents']))\"",
+      "expect": { "exit_code": 0, "contains": "agents 41" }
+    },
+    {
+      "name": "frontend-root-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8765/",
+      "expect": { "exit_code": 0, "contains": "200" }
+    },
+    {
+      "name": "frontend-title",
+      "command": "curl -s http://127.0.0.1:8765/",
+      "expect": { "exit_code": 0, "contains": "Council Hub" }
+    },
+    {
+      "name": "cors-foreign-403",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" -H \"Origin: https://evil.example\" http://127.0.0.1:8765/api/agents",
+      "expect": { "exit_code": 0, "contains": "403" }
+    },
+    {
+      "name": "security-pytest",
+      "command": "python3 -m pytest backend/tests -q",
+      "expect": { "exit_code": 0, "contains": "56 passed" }
+    },
+    {
+      "name": "gate-selftest",
+      "command": "python3 scripts/gate_selftest.py",
+      "expect": { "exit_code": 0, "contains": "통과 4 · 실패 0" }
+    },
+    {
+      "name": "doc-code-sync",
+      "command": "python3 scripts/verify_doc_sync.py --gate",
+      "expect": { "exit_code": 0, "contains": "판정: 통과" }
+    }
+  ],
+  "budgets": {
+    "ready_ms": 10000,
+    "ci_p90_minutes": 10
+  },
+  "timeout_s": 900,
+  "skip_policy": "fail"
+}
