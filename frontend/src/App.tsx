@@ -6390,7 +6390,7 @@ export default function App() {
   });
 
   const newChannel = (label: string, topic: string, cfg?: Partial<DebateChannelConfig>): DebateChannel => ({
-    id: `ch-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+    id: `ch-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 로컬 채팅 채널의 임시 화면 id(보안 토큰 아님)
     label: label.slice(0, 20) || "새 토론",
     topic,
     sessions: [],

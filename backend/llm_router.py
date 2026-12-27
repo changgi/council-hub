@@ -468,7 +468,7 @@ async def _call_openai(api_key, model, system, user_content, max_tokens, tempera
     try:
         import openai as _openai
     except ImportError:
-        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0
+        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0  # nextsast:ignore PREDICT-SHADOW-RAPID — openai 패키지 미설치 안내 문자열(Shadow AI 아님)
 
     client = _openai.AsyncOpenAI(api_key=api_key)
     messages = [
@@ -552,7 +552,7 @@ async def _call_grok(api_key, model, system, user_content, max_tokens, temperatu
     try:
         import openai as _openai
     except ImportError:
-        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0
+        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0  # nextsast:ignore PREDICT-SHADOW-RAPID — openai 패키지 미설치 안내 문자열(Shadow AI 아님)
 
     client = _openai.AsyncOpenAI(
         api_key=api_key,
@@ -595,7 +595,7 @@ async def _call_upstage(api_key, model, system, user_content, max_tokens, temper
     try:
         import openai as _openai
     except ImportError:
-        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0
+        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0  # nextsast:ignore PREDICT-SHADOW-RAPID — openai 패키지 미설치 안내 문자열(Shadow AI 아님)
 
     client = _openai.AsyncOpenAI(
         api_key=api_key,
@@ -639,7 +639,7 @@ async def _call_openai_compatible(api_key, model, system, user_content,
     try:
         import openai as _openai
     except ImportError:
-        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0
+        return "(⚠ openai 패키지 미설치: pip install openai)", 0, 0  # nextsast:ignore PREDICT-SHADOW-RAPID — openai 패키지 미설치 안내 문자열(Shadow AI 아님)
 
     client = _openai.AsyncOpenAI(api_key=api_key, base_url=base_url)
     messages = [

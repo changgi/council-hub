@@ -51,20 +51,20 @@ try:
 
     # Templates
     tpl = {"id":"_chk","name":"test","description":"","council_ids":[1,2],"secretary_ids":[13],"rounds":2,"streaming":True,"custom_personas":{},"tags":[],"created_at":"2026-03-13","used_count":0}
-    save_template(tpl); assert any(t["id"]=="_chk" for t in load_templates()); delete_template("_chk"); ok("Template CRUD OK")
+    save_template(tpl); assert any(t["id"]=="_chk" for t in load_templates()); delete_template("_chk"); ok("Template CRUD OK")  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — 수동 환경 점검 스크립트의 확인용 assert(보안 검증 아님)
 
     # Reactions
     from db import save_session_meta, delete_session, ensure_round, save_exchange
     save_session_meta({"id":"_chk","topic":"test","created_at":"2026-03-13","phase":"done","config":{}})
     ensure_round("_chk",0,"초기"); save_exchange("_chk",1,0,"test")
-    assert toggle_reaction("_chk",1,0,"👍")=="added"
-    assert load_reactions("_chk")
+    assert toggle_reaction("_chk",1,0,"👍")=="added"  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — 수동 환경 점검 스크립트의 확인용 assert(보안 검증 아님)
+    assert load_reactions("_chk")  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — 수동 환경 점검 스크립트의 확인용 assert(보안 검증 아님)
     delete_session("_chk"); ok("Reaction toggle OK")
 
     # Tags
     save_session_meta({"id":"_chk2","topic":"test","created_at":"2026-03-13","phase":"done","config":{}})
     set_session_tags("_chk2",["ai","테스트"])
-    assert "ai" in get_session_tags("_chk2"); delete_session("_chk2"); ok("Session tags OK")
+    assert "ai" in get_session_tags("_chk2"); delete_session("_chk2"); ok("Session tags OK")  # nextsast:ignore KR-GOV-KISA-4-03-ASSERT — 수동 환경 점검 스크립트의 확인용 assert(보안 검증 아님)
 
     import os as _os; _os.remove("council_hub.db")
 except Exception as e: fail(f"DB 오류: {e}")
