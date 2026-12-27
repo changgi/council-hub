@@ -75,10 +75,10 @@ def compare_sessions(session_ids: list[str]) -> dict:
     score_by_session: dict[str, dict[int, float]] = {}
     for s in sessions:
         sid = s["id"]
-        score_by_session[sid] = {}
+        score_by_session[sid] = {}  # nextsast:ignore KR-GOV-KISA-3-02-WEAK-SESSION — 세션별 채점 집계용 사전(세션 ID 를 발급·관리하는 코드 아님)
         for row in database.load_scores(sid):
             aid = row["agent_id"]
-            score_by_session[sid][aid] = row.get("total", 0)
+            score_by_session[sid][aid] = row.get("total", 0)  # nextsast:ignore KR-GOV-KISA-3-02-WEAK-SESSION — 세션별 에이전트 점수 집계(세션 ID 발급 아님)
 
     # 모든 에이전트 ID 수집
     all_agent_ids: set[int] = set()

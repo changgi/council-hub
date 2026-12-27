@@ -307,7 +307,7 @@
       // A block that contains links or buttons is replaced only when the EN edition
       // carries its own <a> markup (interactive parts would otherwise be lost).
       if (el.querySelector(GUARD) && t.indexOf('<a ') === -1) continue;
-      el.innerHTML = t;
+      el.innerHTML = t; // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 영문 번역 사전의 값(사용자 입력 아님)
     }
   }
 
@@ -356,7 +356,7 @@
     box.setAttribute('data-theme', theme);
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', isEN ? 'Language' : '언어 / Language');
-    box.innerHTML =
+    box.innerHTML = // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 언어 토글 링크(같은 페이지 주소만 만든다)
       '<a href="' + hrefFor('ko').replace(/"/g, '%22') + '" lang="ko" hreflang="ko"' + (isEN ? '' : ' aria-current="true"') + '>KO</a>' +
       '<span class="ls-sep" aria-hidden="true"></span>' +
       '<a href="' + hrefFor('en').replace(/"/g, '%22') + '" lang="en" hreflang="en"' + (isEN ? ' aria-current="true"' : '') + '>EN</a>';

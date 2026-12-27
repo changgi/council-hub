@@ -912,7 +912,7 @@ async def run_debate_session(
             # 자동 컨텍스트 압축
             compressed = await cm.auto_compress_if_needed()
             if compressed:
-                log.info(f"[{session['id'][:8]}] 컨텍스트 압축 — rounds={compressed}  tokens={cm.total_estimated_tokens()}")
+                log.info(f"[{session['id'][:8]}] 컨텍스트 압축 — rounds={compressed}  tokens={cm.total_estimated_tokens()}")  # nextsast:ignore KR-GOV-KISA-LOG-PII-001 — 서버가 만든 세션 ID 앞 8자(로그 상관관계용, 개인정보·비밀값 아님)
             for rn in compressed:
                 d = cm._digests.get(rn)
                 if d:

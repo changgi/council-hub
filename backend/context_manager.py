@@ -286,10 +286,10 @@ class ContextManager:
         need = self.compression_needed()
         tokens = self.total_estimated_tokens()
         if need == "none":
-            _log.debug(f"[{self.session_id[:8]}] 압축 불필요  tokens={tokens:,}  budget=SOFT:{SOFT_BUDGET:,}")
+            _log.debug(f"[{self.session_id[:8]}] 압축 불필요  tokens={tokens:,}  budget=SOFT:{SOFT_BUDGET:,}")  # nextsast:ignore KR-GOV-KISA-LOG-PII-001 — 서버가 만든 세션 ID 앞 8자(로그 상관관계용, 개인정보·비밀값 아님)
             return []
 
-        _log.warning(f"[{self.session_id[:8]}] 압축 필요  mode={need}  tokens={tokens:,}"
+        _log.warning(f"[{self.session_id[:8]}] 압축 필요  mode={need}  tokens={tokens:,}"  # nextsast:ignore KR-GOV-KISA-LOG-PII-001 — 서버가 만든 세션 ID 앞 8자(로그 상관관계용, 개인정보·비밀값 아님)
                      f"  (SOFT={SOFT_BUDGET:,} HARD={HARD_BUDGET:,})")
         compressed = []
         targets = self.rounds_for_compression()
